@@ -767,7 +767,7 @@ function zPdfRival(club,r,fo){
   h+='<div class="rv-card" style="display:flex;align-items:center;gap:14px;">'
     +'<div><div style="font-size:20px;font-weight:800;letter-spacing:-.02em;">'+zPdfEsc(r.rival||"Rival sin nombre")+'</div>'
     +'<div style="font-size:11.5px;color:#4A5A50;margin-top:2px;">'+(meta.join(" \u00B7 ")||"")+'</div></div></div>';
-  if(fo&&fo.equipo)h+='<div class="rv-card" style="padding:0;overflow:hidden;"><img src="'+fo.equipo+'" alt="" style="width:100%;max-height:250px;object-fit:cover;display:block;"></div>';
+  if(fo&&fo.equipo){var zaj=zRvFotoAj(r.fotoEq);h+='<div class="rv-card" style="padding:0;overflow:hidden;"><img src="'+fo.equipo+'" alt="" style="width:100%;'+(zaj.modo==="contain"?'max-height:250px;height:auto;':'height:250px;')+'object-fit:'+zaj.modo+';object-position:'+zaj.x+'% '+zaj.y+'%;display:block;"></div>'}
   /* Posición en el torneo */
   var hasTor=["pos","pts","gf","gc"].some(function(x){return tor[x]!==""&&tor[x]!=null});
   if(hasTor){
@@ -841,10 +841,16 @@ function zPdfRival(club,r,fo){
 }
 /* ===== fin PDF Análisis rival ===== */
 /* ===== Foto del equipo rival ===== */
-function zRvFotoEq(src,setZoom){
+function zRvFotoAj(aj){
+  var a=aj||{},x=Number(a.x),y=Number(a.y);
+  x=isNaN(x)?50:Math.min(100,Math.max(0,x));y=isNaN(y)?50:Math.min(100,Math.max(0,y));
+  return{modo:a.modo==="contain"?"contain":"cover",x:x,y:y};
+}
+function zRvFotoEq(src,setZoom,aj){
   if(!src)return null;
+  var a=zRvFotoAj(aj);
   return zRvE("div",{key:"fotoeq",style:{borderRadius:"14px",overflow:"hidden",border:"1px solid "+k.line,background:k.chalk,marginBottom:"16px"}},
-    zRvE("img",{src:src,alt:"Foto del equipo",onClick:function(){if(setZoom)setZoom(src)},style:{width:"100%",maxHeight:"380px",objectFit:"cover",display:"block",cursor:setZoom?"zoom-in":"default"}}));
+    zRvE("img",{src:src,alt:"Foto del equipo",onClick:function(){if(setZoom)setZoom(src)},style:{width:"100%",height:a.modo==="contain"?"auto":"380px",maxHeight:"380px",objectFit:a.modo,objectPosition:a.x+"% "+a.y+"%",display:"block",cursor:setZoom?"zoom-in":"default"}}));
 }
 /* ===== Ficha del análisis rival (vista de lectura dentro de "Análisis rival") ===== */
 function zRvFichaView(rv,fotos,partidos,tab,setTab,setZoom){
@@ -1023,7 +1029,7 @@ function zRvFichaView(rv,fotos,partidos,tab,setTab,setZoom){
       "yt"));
   }
 
-  return h("div",null,hero,zRvFotoEq(fotos&&fotos.equipo,setZoom),h("div",{style:{display:"grid",gap:"16px"}},kids));
+  return h("div",null,hero,zRvFotoEq(fotos&&fotos.equipo,setZoom,rv&&rv.fotoEq),h("div",{style:{display:"grid",gap:"16px"}},kids));
 }
 /* ===== fin Ficha del análisis rival ===== */
 function zRv(p){
@@ -1193,18 +1199,36 @@ function zRv(p){
       if(!sel||!fotos[sel.id])return;
       var id=sel.id,o=Object.assign({},fotos[id]);o.equipo=null;guardarFotos(id,o);
     }
-    var foEq=fotos[sel.id],srcEq=foEq&&foEq.equipo;
+    var foEq=fotos[sel.id],srcEq=foEq&&foEq.equipo,ajEq=zRvFotoAj(sel.fotoEq);
+    function updAjEq(patch){upd({fotoEq:Object.assign({},ajEq,patch)})}
+    function sliderAj(lab,key,ext){
+      return h("label",{style:{display:"flex",alignItems:"center",gap:"8px",fontSize:"12px",color:k.inkSoft}},
+        h("span",{style:{width:"78px"}},lab),
+        h("input",{type:"range",min:0,max:100,value:ajEq[key],onChange:function(e){var p={};p[key]=Number(e.target.value);updAjEq(p)},style:{flex:"1 1 160px",maxWidth:"260px"}}),
+        h("span",{style:{fontSize:"11px",minWidth:"70px"}},ext));
+    }
     var fotoEqEd=h("div",{key:"fotoeqed",style:{marginTop:"14px"}},
       h("div",{style:{fontSize:"11px",color:k.inkSoft,letterSpacing:"0.04em",marginBottom:"6px"}},"Foto del equipo"),
       !foEq?h("span",{style:{fontSize:"12px",color:k.inkSoft}},"Cargando…"):
       h("div",null,
-        srcEq?h("div",{style:{borderRadius:"10px",overflow:"hidden",border:"1px solid "+k.line,maxWidth:"460px",marginBottom:"8px"}},
-          h("img",{src:srcEq,alt:"Foto del equipo",onClick:function(){setZoom(srcEq)},style:{width:"100%",maxHeight:"260px",objectFit:"cover",display:"block",cursor:"zoom-in"}})):
+        srcEq?h("div",{style:{borderRadius:"10px",overflow:"hidden",border:"1px solid "+k.line,maxWidth:"460px",marginBottom:"8px",background:k.chalk}},
+          h("img",{src:srcEq,alt:"Foto del equipo",onClick:function(){setZoom(srcEq)},style:{width:"100%",height:ajEq.modo==="contain"?"auto":"260px",maxHeight:"260px",objectFit:ajEq.modo,objectPosition:ajEq.x+"% "+ajEq.y+"%",display:"block",cursor:"zoom-in"}})):
           h("p",{style:{fontSize:"12px",color:k.inkSoft,margin:"0 0 8px 0"}},ed?"Todavía no cargaste una foto del equipo.":"Sin foto."),
         ed?h("div",{style:{display:"flex",gap:"8px",flexWrap:"wrap"}},
           h("label",{className:"export-btn",style:{cursor:"pointer",display:"inline-flex",alignItems:"center",gap:"4px"}},h(qr,{size:14}),srcEq?" Cambiar foto":" Subir foto",
             h("input",{type:"file",accept:"image/*",style:{display:"none"},onChange:function(e){var f=e.target.files&&e.target.files[0];e.target.value="";subirEq(f)}})),
-          srcEq?h("button",{className:"export-btn",onClick:quitarEq,style:{color:k.redCard}},h(Aa,{size:13})," Quitar"):null):null));
+          srcEq?h("button",{className:"export-btn",onClick:quitarEq,style:{color:k.redCard}},h(Aa,{size:13})," Quitar"):null):null,
+        ed&&srcEq?h("div",{style:{marginTop:"12px",display:"grid",gap:"8px",maxWidth:"460px"}},
+          h("div",{style:{display:"flex",gap:"6px",flexWrap:"wrap"}},
+            [["cover","Rellenar (recorta)"],["contain","Mostrar completa"]].map(function(o){
+              var a=ajEq.modo===o[0];
+              return h("button",{key:o[0],onClick:function(){updAjEq({modo:o[0]})},style:{border:"1px solid "+(a?k.pitch:k.line),background:a?k.pitch:"#fff",color:a?"#fff":k.ink,borderRadius:"6px",padding:"6px 11px",fontSize:"12px",fontWeight:600,cursor:"pointer"}},o[1]);
+            })),
+          ajEq.modo==="cover"?h("div",{style:{display:"grid",gap:"6px"}},
+            sliderAj("Horizontal","x",ajEq.x<35?"← izquierda":(ajEq.x>65?"derecha →":"centro")),
+            sliderAj("Vertical","y",ajEq.y<35?"↑ arriba":(ajEq.y>65?"abajo ↓":"centro")),
+            h("button",{className:"export-btn",onClick:function(){updAjEq({x:50,y:50})},style:{justifySelf:"start"}},"Centrar")):
+          h("p",{style:{fontSize:"11.5px",color:k.inkSoft,margin:0}},"Se muestra la foto entera, sin recortes.")):null));
     var datos=card("Datos del rival",null,
       h("div",null,h("div",{style:{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(300px, 1fr))",gap:"10px"}},
         h(st,{label:"Rival"},h("input",{list:"zrv-rivales",value:sel.rival,readOnly:!ed,placeholder:"Nombre del equipo rival",onChange:function(e){upd({rival:e.target.value})},style:U})),
@@ -1669,7 +1693,7 @@ function ZRivalModal(p){
   return h("div",{className:"no-print zrv-modal",onClick:function(){setNom(null)},style:{position:"fixed",top:0,left:0,right:0,bottom:0,zIndex:260,background:"rgba(11,31,20,0.62)",overflowY:"auto",WebkitOverflowScrolling:"touch",padding:"28px 16px"}},
     h("div",{role:"dialog","aria-modal":"true","aria-label":"Ficha de rival "+titulo,className:"zrv-card",onClick:function(e){e.stopPropagation()},style:{background:"#fff",borderRadius:"16px",width:"100%",maxWidth:"980px",margin:"0 auto",boxShadow:"0 24px 60px rgba(0,0,0,0.35)",overflow:"hidden",fontFamily:"'Inter', sans-serif",color:k.ink}},
       cab,
-      h("div",{style:{padding:"18px 20px 24px"}},hero,zRvFotoEq(fotos&&fotos.equipo,setZoom),banner,h("div",{style:{display:"grid",gap:"16px"}},kids))),
+      h("div",{style:{padding:"18px 20px 24px"}},hero,zRvFotoEq(fotos&&fotos.equipo,setZoom,rv&&rv.fotoEq),banner,h("div",{style:{display:"grid",gap:"16px"}},kids))),
     lightbox);
 }
 /* ===== fin Ficha de rival ===== */
