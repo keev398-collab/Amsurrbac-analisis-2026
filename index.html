@@ -2358,7 +2358,7 @@ var cardFin=zCard("Final anual","Partido único · juegan los primeros de la Zon
 zc("div",{style:{display:"grid",gridTemplateColumns:"1fr auto 1fr",gap:"12px",alignItems:"center"}},slot(C.zonas[0]),zc("span",{className:"display-font",style:{fontWeight:700,color:k.inkSoft}},"VS"),slot(C.zonas[1])),
 zc("p",{style:{fontSize:"11.5px",color:k.inkSoft,margin:"12px 0 0 0"}},"Se juega después de la fecha 11. Fecha y sede: a definir.")));
 var cardFinal=(function(){var fin=C.zonas.filter(function(z){return z.clas}).map(function(z){return z.lid.n});if(fin.length<2)return null;var eq=function(n){var yo=n.toLowerCase()===RES;return zc("div",{style:{flex:"1 1 0",minWidth:0,textAlign:"center",padding:"14px 8px",borderRadius:"12px",background:yo?"#FFF0CC":"#E6F4EA",border:"1px solid "+(yo?k.amber:k.grass),fontWeight:700,fontSize:"15px"}},n)};return zc("div",{style:{background:"#fff",border:"1px solid "+k.line,borderRadius:"14px",padding:"16px 18px"}},zc("div",{className:"display-font",style:{fontSize:"15px",fontWeight:600,marginBottom:"4px"}},"Final anual · último partido por jugarse"),zc("p",{style:{fontSize:"12px",color:k.inkSoft,margin:"0 0 12px 0"}},"Clasificados del Torneo Complementario: el 1.º de cada zona. Es el único partido que queda por disputarse."),zc("div",{style:{display:"flex",alignItems:"center",gap:"12px"}},eq(fin[0]),zc("span",{style:{fontWeight:700,color:k.inkSoft}},"vs"),eq(fin[1])))})();
-if(zFin){cardFinal=zCampCard(zFin);cardFin=zFinCard(zFin)}
+if(zFin){cardFinal=null;cardFin=zFinCard(zFin)}
 return zc("div",null,zc("div",{style:{marginBottom:"20px"}},cardPos),cardFinal?zc("div",{style:{marginBottom:"20px"}},cardFinal):null,cardRec?zc("div",{"data-pdf-sec":"Recorrido y resumen del torneo",style:{marginBottom:"20px"}},cardRec):null,zc("div",{style:{marginBottom:"20px"}},cardFix),zc("div",{style:{marginBottom:"20px"}},cardFin))}
 var zPromH={"Amsurrbac":[83,36,82,33],"General Paz Juniors":[87,36,55,33],"Deportivo Lasallano":[0,0,0,0],"Argentino Peñarol":[68,36,66,33],"Universitario":[54,36,63,33],"Camioneros":[53,36,47,33],"Belgrano":[61,36,43,33],"Escuela Pte Roca":[55,36,53,33],"Talleres":[51,36,46,33],"Las Palmas":[39,36,43,33],"Libertad":[35,36,53,33],"Racing":[53,36,38,33],"Instituto":[57,36,37,33],"San Lorenzo":[0,0,36,33],"Villa Azalais":[48,36,38,33],"Los Andes":[44,36,35,33],"Deportivo Atalaya":[53,36,31,33],"CIBI":[36,36,41,33],"Huracán":[0,0,34,33],"Barrio Parque":[34,36,45,33],"Unión San Vicente":[35,36,42,33],"Bella Vista":[0,0,0,0]};
 /* Ajustes para que las tablas queden igual que las imágenes de referencia (siguen enlazadas: son deltas sobre lo calculado) */
@@ -2466,7 +2466,7 @@ zc("div",{style:{fontSize:"10px",letterSpacing:"0.12em",fontWeight:700,color:x[3
 zc("div",{className:"display-font",style:{fontSize:"17px",fontWeight:700,margin:"4px 0",color:k.ink}},"↓ "+x[1]),
 zc("div",{style:{fontSize:"11.5px",color:k.inkSoft}},x[2]))}));
 return zc("div",null,
-zFin?zc("div",{style:{marginBottom:"20px"}},zCampCard(zFin)):null,
+
 cardRec?zc("div",{"data-pdf-sec":"Recorrido y resumen del torneo",style:{marginBottom:"20px"}},cardRec):null,
 zc("div",{style:{marginBottom:"20px"}},zCard("Zona de descenso","Primero por tabla anual, segundo por promedios",cardDesc)),
 zc("div",{style:{marginBottom:"20px"}},cardAn),
@@ -2570,6 +2570,7 @@ zc("div",{style:{display:"flex",gap:"8px",flexWrap:"wrap",justifyContent:"flex-e
 zSelOpen?zSelModal():null,
 zc(st,{label:"Torneo"},zc("select",{value:e,onChange:g=>i(g.target.value),style:{...U,maxWidth:"260px",marginBottom:"18px"}},zc("option",{value:"Todos"},"Todos los torneos"),Is.map(g=>zc("option",{value:g,key:g},g)))),
 zc(zPortadaAn,{torneo:e,esEditor:zEdA,key:"portada"}),
+(e==="Torneo Complementario"||e==="Todos")&&zFinalInfo(t)?zc("div",{key:"campeon",style:{marginBottom:"20px"}},zCampCard(zFinalInfo(t))):null,
 zc("div",{"data-pdf-sec":"Resumen de la temporada (PJ, V, E, D, PTS, GF, GC)",style:{background:"linear-gradient(135deg,"+k.pitchDark+","+k.pitch+")",borderRadius:"16px",padding:"18px 20px",display:"flex",gap:"10px",flexWrap:"wrap",marginBottom:"20px",boxShadow:"0 8px 24px rgba(15,40,24,0.18)"}},
 zc(Jt,{label:"PJ",value:n.pj}),zc(Jt,{label:"VIC",value:n.vic,accent:"#6FCF97"}),zc(Jt,{label:"EMP",value:n.emp,accent:k.amber}),zc(Jt,{label:"DER",value:n.der,accent:"#E8826E"}),zc(Jt,{label:"PTS",value:zPts,accent:"#6FCF97"}),zc(Jt,{label:"GF",value:n.gf}),zc(Jt,{label:"GC",value:n.gc,accent:"#E8826E"}),zc(Jt,{label:"DIF",value:n.dif>0?"+"+n.dif:n.dif}),zc(Jt,{label:"EFECT.",value:zEf+"%",accent:k.amber})),
 e==="Torneo Inicial"?zc(zApertura,{partidos:t.filter(function(g){return g.competicion==="Torneo Inicial"})}):null,
