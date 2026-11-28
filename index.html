@@ -2226,7 +2226,7 @@ var P=((zp&&zp.partidos)||[]).slice().sort(function(u,v){var a=parseInt(u.jornad
 var chips=P.map(function(m,i){var prog=m.estado==="Programado",a=Number(m.gf)||0,b=Number(m.gc)||0,fd=String(m.fecha||"").split("-"),fs=fd.length===3?fd[2]+"/"+fd[1]:"";return{key:m.id||("m"+i),n:parseInt(m.jornada,10)||(i+1),loc:m.condicion==="Local",rival:m.rival||"—",j:!prog,a:a,b:b,tx:prog?("por jugar"+(fs?" · "+fs:"")):a+" – "+b}});
 var fcp=FX.fechas.map(function(f){var m=f.p.filter(function(x){return x[1]===yo.n||x[2]===yo.n})[0];if(!m)return null;var loc=m[1]===yo.n,a=loc?m[3]:m[4],b=loc?m[4]:m[3];return{key:"f"+f.n,n:f.n,loc:loc,rival:loc?m[2]:m[1],j:true,a:a,b:b,tx:a+" – "+b+(m[5]?" †":"")}}).filter(Boolean);
 if(fcp.length){var extra=FOC===RES?chips.filter(function(c){return c.n>ULT}):[];chips=fcp.concat(extra)}
-zExtrasAll(chips,zChipsEq(zFixCl,yo.n,true)).forEach(function(t){dest.push(t)});
+zExtrasAll(chips,[]).forEach(function(t){dest.push(t)});
 cardRec=zRecorrido({yo:FOC===RES,nombre:yo.n,titulo:"Torneo Inicial · Zona "+zy.z,
 stats:[["PUESTO",pos+".º"],["PTS",yo.pts],["PJ",yo.pj],["EFECT.",ef+"%"],["GF:GC",yo.gf+":"+yo.gc],["DIF",(d>0?"+":"")+d]],
 g:yo.g,e:yo.e,p:yo.p,pj:yo.pj,bullets:dest,chips:chips,
@@ -2339,7 +2339,7 @@ if(sf.pj>0&&sf.p===0)dest.push("Invicto en "+sf.pj+" partidos");else if(sf.p===1
 var chips=D.fechas.map(function(f){var m=f.p.filter(function(x){return x[1]===foco||x[2]===foco})[0];if(!m)return null;
 var loc=m[1]===foco,j=typeof m[3]==="number"&&typeof m[4]==="number",su=m[3]==="S",a=loc?m[3]:m[4],b=loc?m[4]:m[3];
 return{key:f.n,n:f.n,loc:loc,rival:loc?m[2]:m[1],j:j,a:a,b:b,tx:j?a+" – "+b+(m[5]?" †":""):(su?"SUSP.":"por jugar")}}).filter(Boolean);
-zExtrasAll(zChipsEq(zFixAp,foco,false),chips).forEach(function(t){dest.push(t)});
+zExtrasAll([],chips).forEach(function(t){dest.push(t)});
 if(sf.rem>0)dest.push("Restan "+sf.rem+(sf.rem===1?" partido":" partidos")+" por jugar o definir");
 cardRec=zRecorrido({yo:foco.toLowerCase()===RES,nombre:foco,titulo:"Torneo Complementario · Zona "+zn.z,
 stats:[["PUESTO",pos+".º"],["PTS",sf.pts],["PJ",sf.pj],["EFECT.",ef+"%"],["GF:GC",sf.gf+":"+sf.gc],["DIF",(dd>0?"+":"")+dd]],
