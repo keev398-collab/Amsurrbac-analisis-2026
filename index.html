@@ -259,12 +259,6 @@ let css='<style>.pdf-ana{font-family:Inter,Arial,sans-serif;color:#0B1F14;-webki
 return Mo(club,"An\u00E1lisis de temporada"+(torneo&&torneo!=="Todos"?" \u00B7 "+torneo:""))+'<div class="pdf-ana">'+css+c.innerHTML+'</div><div style="margin-top:20px;padding-top:10px;border-top:1px solid #E7EAE4;font-size:9px;color:#5B6B62;display:flex;justify-content:space-between;"><span>'+club.nombre+' \u00B7 Temporada '+club.temporada+'</span><span>Documento generado autom\u00E1ticamente</span></div>'}
 /* ===== Análisis -> imágenes verticales para el feed de Instagram (1080x1350, 4:5) ===== */
 function zBuildIG(club,torneo,c){
-var SW=1080,SH=1350,PX=48,HH=116,FH=70,CW=SW-2*PX,CH=SH-HH-FH-36,GAP=18;
-var esc=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")};
-var meas=document.createElement("div");meas.style.cssText="position:absolute;left:-99999px;top:0;visibility:hidden;font-family:Inter,Arial,sans-serif;";document.body.appendChild(meas);
-function hh(el,w){var d=document.createElement("div");d.style.cssText="width:"+w+"px";d.appendChild(el.cloneNode(true));meas.appendChild(d);var r=d.getBoundingClientRect().height;meas.removeChild(d);return r}
-var slides=[];
-try{
 var items=[];
 [].slice.call(c.children).forEach(function(k){
  if(!(k.textContent||"").trim())return;
@@ -276,6 +270,19 @@ var items=[];
  /* las grillas de tarjetas lado a lado pasan a tarjetas sueltas: en vertical se apilan */
  if(k.children.length>1&&/auto-fit/.test(k.getAttribute("style")||"")){[].slice.call(k.children).forEach(function(g){if((g.textContent||"").trim())items.push(g)});return}
  items.push(k)});
+return zIgBuild(club,(torneo&&torneo!=="Todos"?torneo:"Todos los torneos"),items,{maxZ:1.4,kicker:"ANÁLISIS DE TEMPORADA",title:club.nombre,sub:"Temporada "+club.temporada})}
+
+/* Arma las imágenes (HTML de cada una) a partir de una lista de tarjetas */
+function zIgBuild(club,ttl,items,o){
+o=o||{};
+var SW=1080,SH=1350,PX=48,HH=116,FH=70,CW=SW-2*PX,CH=SH-HH-FH-36,GAP=18,MAXZ=o.maxZ||1.4;
+var esc=function(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")};
+var meas=document.createElement("div");meas.style.cssText="position:absolute;left:-99999px;top:0;visibility:hidden;font-family:Inter,Arial,sans-serif;";
+if(o.css){var ms=document.createElement("style");ms.textContent=o.css;meas.appendChild(ms)}
+document.body.appendChild(meas);
+function hh(el,w){var d=document.createElement("div");if(o.cls)d.className=o.cls;d.style.cssText="width:"+w+"px";d.appendChild(el.cloneNode(true));meas.appendChild(d);var r=d.getBoundingClientRect().height;meas.removeChild(d);return r}
+var slides=[];
+try{
 /* agrupar tarjetas consecutivas que entran juntas en una imagen */
 var groups=[],cur=[],acc=0;
 items.forEach(function(el){
@@ -284,19 +291,19 @@ items.forEach(function(el){
  acc+=(cur.length?GAP:0)+h;cur.push(el)});
 if(cur.length)groups.push(cur);
 groups.forEach(function(g){
- var w=document.createElement("div");w.style.cssText="display:flex;flex-direction:column;gap:"+GAP+"px;";
+ var w=document.createElement("div");if(o.cls)w.className=o.cls;w.style.cssText="display:flex;flex-direction:column;gap:"+GAP+"px;";
  g.forEach(function(el){var cl=el.cloneNode(true);if(cl.style)cl.style.marginBottom="0";w.appendChild(cl)});
  var z=1,H=hh(w,CW/z);
- for(var i=0;i<6;i++){z=Math.max(.4,Math.min(1.4,(z+CH/H)/2));H=hh(w,CW/z)}
+ for(var i=0;i<6;i++){z=Math.max(.4,Math.min(MAXZ,(z+CH/H)/2));H=hh(w,CW/z)}
  H=hh(w,CW/z);if(H*z>CH)z=Math.max(.35,CH/H*.98);
  H=hh(w,CW/z);
  slides.push({el:w,z:z,top:Math.max(0,(CH-H*z)/2)})});
 }finally{document.body.removeChild(meas)}
-var ttl=(torneo&&torneo!=="Todos"?torneo:"Todos los torneos"),total=slides.length+1;
+var total=slides.length+1;
 var base="width:"+SW+"px;height:"+SH+"px;position:relative;overflow:hidden;box-sizing:border-box;font-family:Inter,Arial,sans-serif;color:#0B1F14;";
 var logoSm=club.logo?'<img src="'+esc(club.logo)+'" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:14px;flex:none;">':'';
 var out=[];
-out.push('<div class="ig-slide" style="'+base+'background:linear-gradient(135deg,#0F2818,#173B26 65%,#1F5033);color:#F5F3EA;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 80px;">'+(club.logo?'<img src="'+esc(club.logo)+'" alt="" style="width:220px;height:220px;object-fit:contain;border-radius:28px;margin-bottom:52px;">':'')+'<div style="font-size:24px;letter-spacing:.3em;color:#E3A83B;font-weight:700;margin-bottom:24px;">ANÁLISIS DE TEMPORADA</div><div class="display-font" style="font-size:104px;font-weight:600;line-height:1.02;">'+esc(club.nombre)+'</div><div style="width:120px;height:6px;background:#E3A83B;border-radius:3px;margin:44px 0;"></div><div style="font-size:40px;color:rgba(245,243,234,.88);line-height:1.25;">'+esc(ttl)+'</div><div style="font-size:30px;color:rgba(245,243,234,.6);margin-top:14px;">Temporada '+esc(club.temporada)+'</div>'+(slides.length?'<div style="position:absolute;bottom:56px;left:0;right:0;font-size:22px;letter-spacing:.2em;color:#E3A83B;font-weight:700;">DESLIZÁ →</div>':'')+'</div>');
+out.push('<div class="ig-slide" style="'+base+'background:linear-gradient(135deg,#0F2818,#173B26 65%,#1F5033);color:#F5F3EA;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 80px;">'+(club.logo?'<img src="'+esc(club.logo)+'" alt="" style="width:220px;height:220px;object-fit:contain;border-radius:28px;margin-bottom:52px;">':'')+'<div style="font-size:24px;letter-spacing:.3em;color:#E3A83B;font-weight:700;margin-bottom:24px;">'+esc(o.kicker||"ANÁLISIS DE TEMPORADA")+'</div><div class="display-font" style="font-size:'+((o.title||club.nombre).length>22?78:104)+'px;font-weight:600;line-height:1.02;">'+esc(o.title||club.nombre)+'</div><div style="width:120px;height:6px;background:#E3A83B;border-radius:3px;margin:44px 0;"></div><div style="font-size:40px;color:rgba(245,243,234,.88);line-height:1.25;">'+esc(ttl)+'</div><div style="font-size:30px;color:rgba(245,243,234,.6);margin-top:14px;">'+esc(o.sub||("Temporada "+club.temporada))+'</div>'+(slides.length?'<div style="position:absolute;bottom:56px;left:0;right:0;font-size:22px;letter-spacing:.2em;color:#E3A83B;font-weight:700;">DESLIZÁ →</div>':'')+'</div>');
 slides.forEach(function(sl,i){
  out.push('<div class="ig-slide" style="'+base+'background:#F5F3EA;">'+
  '<div style="position:absolute;left:0;right:0;top:0;height:'+HH+'px;background:#0F2818;color:#F5F3EA;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 '+PX+'px;"><div style="display:flex;align-items:center;gap:18px;min-width:0;">'+logoSm+'<span class="display-font" style="font-size:38px;font-weight:600;line-height:1.1;">'+esc(club.nombre)+'</span></div><span style="font-size:17px;letter-spacing:.1em;color:#E3A83B;font-weight:700;text-align:right;">'+esc(ttl.toUpperCase())+'</span></div>'+
@@ -378,6 +385,17 @@ function zIgOverlay(){
    ft.appendChild(btn(files.length>1?"Descargar todas":"Descargar",true,function(){files.forEach(function(f,i){setTimeout(function(){dl(f)},i*350)})}));
    card.appendChild(ft)}}}
 
+async function zIgFinish(ui,slides,parts,nm){
+ var files=[];
+ for(var i=0;i<slides.length;i++){
+  ui.loading("Generando imagen "+(i+1)+" de "+slides.length+"…",i/slides.length);
+  await new Promise(function(r){setTimeout(r,30)});
+  var blob=await zIgRaster(slides[i],parts);
+  files.push({name:nm+"-"+String(i+1).padStart(2,"0")+".png",blob:blob,url:URL.createObjectURL(blob)})}
+ ui.done(files)}
+function zIgSlug(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+var zIgErr="Probá de nuevo; si el problema sigue, usá Chrome o Edge para esta función.";
+
 async function zIgRun(club,torneo,zOff){
  var ui=zIgOverlay();ui.loading("Preparando las imágenes…",0);
  try{
@@ -385,16 +403,24 @@ async function zIgRun(club,torneo,zOff){
   var slides=zPdfAna(club,torneo,zOff,"ig");
   if(!slides||!slides.length)throw new Error("No hay contenido para exportar.");
   var parts=await zIgParts();
-  var slug=function(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")};
-  var nm="analisis-"+(slug(club.nombre)||"club")+"-"+(slug(torneo&&torneo!=="Todos"?torneo:"todos-los-torneos"))+"-ig";
-  var files=[];
-  for(var i=0;i<slides.length;i++){
-   ui.loading("Generando imagen "+(i+1)+" de "+slides.length+"…",i/slides.length);
-   await new Promise(function(r){setTimeout(r,30)});
-   var blob=await zIgRaster(slides[i],parts);
-   files.push({name:nm+"-"+String(i+1).padStart(2,"0")+".png",blob:blob,url:URL.createObjectURL(blob)})}
-  ui.done(files)
- }catch(err){ui.error((err&&err.message?err.message+" ":"")+"Probá de nuevo; si el problema sigue, usá Chrome o Edge para esta función.")}}
+  var nm="analisis-"+(zIgSlug(club.nombre)||"club")+"-"+(zIgSlug(torneo&&torneo!=="Todos"?torneo:"todos-los-torneos"))+"-ig";
+  await zIgFinish(ui,slides,parts,nm)
+ }catch(err){ui.error((err&&err.message?err.message+" ":"")+zIgErr)}}
+
+/* Análisis rival -> imágenes: o = {html: HTML del PDF del rival, nombre: nombre del rival} */
+async function zIgRunRival(club,o){
+ var ui=zIgOverlay();ui.loading("Preparando las imágenes…",0);
+ try{
+  await new Promise(function(r){setTimeout(r,30)});
+  var host=document.createElement("div");host.innerHTML=o.html;
+  var root=host.querySelector(".pdf-rv");if(!root)throw new Error("No hay contenido para exportar.");
+  var st=root.querySelector("style"),rcss=st?st.textContent:"";
+  var items=[].slice.call(root.children).filter(function(k){return k.tagName!=="STYLE"&&(k.textContent||"").trim()||k.querySelector&&k.querySelector("img,svg")});
+  if(!items.length)throw new Error("No hay contenido para exportar.");
+  var slides=zIgBuild(club,"Análisis rival",items,{maxZ:1.75,cls:"pdf-rv",css:rcss,kicker:"ANÁLISIS RIVAL",title:o.nombre||"Rival",sub:club.nombre+" · Temporada "+club.temporada});
+  var parts=await zIgParts();parts.base+="\n"+rcss;
+  await zIgFinish(ui,slides,parts,"analisis-rival-"+(zIgSlug(o.nombre)||"rival")+"-ig")
+ }catch(err){ui.error((err&&err.message?err.message+" ":"")+zIgErr)}}
 
 function E5(t,a,r,e,i,nt){let h=zE5i(t,a,r,e,i,nt);return`<div class="pdf-doc"><style>.pdf-doc{font-family:Inter,Arial,sans-serif;color:#0B1F14;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.pdf-doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box;}.pdf-doc h3{display:flex;align-items:center;gap:8px;font-size:12.5px !important;font-weight:700;letter-spacing:-0.005em;color:#0B1F14;margin:18px 0 10px 0 !important;padding:0 !important;border:0 !important;break-after:avoid;page-break-after:avoid;}.pdf-doc h3::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,#2F8F5B,#E3A83B);flex:none;}.pdf-doc > p{background:#F6F8F5;border:1px solid #E7EAE4;border-radius:12px;padding:10px 14px !important;margin:0 0 12px 0 !important;font-size:11.5px !important;color:#2B3A31;}.pdf-doc > p strong{color:#1E6B43;font-weight:700;}.pdf-doc tbody tr:last-child td{border-bottom:0 !important;}</style>${h}<div style="margin-top:26px;padding-top:12px;border-top:1px solid #E7EAE4;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#5B6B62;"><span style="display:flex;align-items:center;gap:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#E3A83B;display:inline-block;"></span>${a.nombre} \u00B7 Temporada ${a.temporada}</span><span>Documento generado autom\u00E1ticamente</span></div></div>`}/* ===== Análisis rival ===== */
 function zJL(j){return j==="Final"?"Final":"J"+j}
@@ -1317,6 +1343,7 @@ function zRv(p){
       setMsg("No se pudo guardar el análisis rival. "+((e&&e.message)||"Error de conexión")+". Probá de nuevo.");
     }
   }
+  function exportarIg(){if(!sel||!p.onExportPDF)return;var html;try{html=zPdfRival(p.club,sel,fotos[sel.id]||null)}catch(e){setMsg("No se pudieron generar las im\xe1genes del an\xe1lisis rival.");return}p.onExportPDF("rival-ig",{html:html,nombre:sel.rival},null,false)}
   function exportarPdf(land){
     if(!sel||!p.onExportPDF)return;
     var html;
@@ -1376,6 +1403,7 @@ function zRv(p){
       puede&&sel&&!modoEd?h("button",{onClick:function(){setModoEd(true)},title:"Editar este análisis",style:{display:"flex",alignItems:"center",gap:"6px",background:k.pitchDark,color:"#fff",border:"none",borderRadius:"6px",padding:"9px 14px",fontSize:"13px",fontWeight:600,cursor:"pointer"}},h(wd,{size:14}),"Editar"):null,
       sel?h("button",{className:"export-btn",onClick:function(){exportarPdf(false)}},h(hi,{size:14})," Exportar PDF"):null,
       sel?h("button",{className:"export-btn",onClick:function(){exportarPdf(true)},title:"Exportar análisis rival en horizontal (PDF)"},h(hi,{size:14})," PDF horizontal"):null,
+      sel?h("button",{className:"export-btn",onClick:exportarIg,title:"Im\xe1genes verticales 1080\xd71350 (4:5) para el feed de Instagram"},h(Td,{size:14})," Instagram"):null,
       puede?h("button",{onClick:crear,style:{display:"flex",alignItems:"center",gap:"6px",background:k.grass,color:"#fff",border:"none",borderRadius:"6px",padding:"9px 14px",fontSize:"13px",fontWeight:600,cursor:"pointer"}},h(qr,{size:15})," Nuevo rival"):null));
 
   var banner=msg?h("div",{onClick:function(){setMsg("")},style:{background:"#fff",border:"1px solid "+k.redCard,color:k.redCard,borderRadius:"6px",padding:"10px 12px",fontSize:"13px",marginBottom:"14px",cursor:"pointer"}},msg):null;
@@ -1885,6 +1913,7 @@ function ZRivalModal(p){
     setNom(null);
     if(p.onGoto)p.onGoto();
   }
+  function exportarIg(){if(!rv||!p.onExportPDF)return;var html;try{html=zPdfRival(p.club,rv,fotos)}catch(e){setAviso("No se pudieron generar las im\xe1genes del an\xe1lisis rival.");return}p.onExportPDF("rival-ig",{html:html,nombre:rv.rival},null,false)}
   function exportar(land){
     if(!rv||!p.onExportPDF)return;
     var html;
@@ -1899,6 +1928,7 @@ function ZRivalModal(p){
       rv&&p.onGoto?h("button",{className:"export-btn",onClick:abrirAnalisis},p.esEditor?"Editar análisis":"Abrir en Análisis rival"):null,
       rv&&p.onExportPDF?h("button",{className:"export-btn",onClick:function(){exportar(false)},title:"Exportar análisis rival (PDF)"},h(hi,{size:14})," Exportar PDF"):null,
       rv&&p.onExportPDF?h("button",{className:"export-btn",onClick:function(){exportar(true)},title:"Exportar análisis rival en horizontal (PDF)"},h(hi,{size:14})," PDF horizontal"):null,
+      rv&&p.onExportPDF?h("button",{className:"export-btn",onClick:exportarIg,title:"Im\xe1genes verticales 1080\xd71350 (4:5) para el feed de Instagram"},h(Td,{size:14})," Instagram"):null,
       h("button",{className:"export-btn",onClick:function(){setNom(null)},"aria-label":"Cerrar ficha"},"Cerrar")));
 
   var banner=aviso?h("div",{onClick:function(){setAviso("")},style:{background:"#fff",border:"1px solid "+k.redCard,color:k.redCard,borderRadius:"6px",padding:"10px 12px",fontSize:"13px",marginBottom:"14px",cursor:"pointer"}},aviso):null;
@@ -1913,7 +1943,7 @@ function ZRivalModal(p){
     lightbox);
 }
 /* ===== fin Ficha de rival ===== */
-function Rd(){let[t,a]=(0,V.useState)("dashboard"),[r,e]=(0,V.useState)([]),[i,o]=(0,V.useState)([]),[n,d]=(0,V.useState)(A5()),[c,s]=(0,V.useState)(!1),[x,L]=(0,V.useState)(!1),[g,f]=(0,V.useState)(!1),[j,H]=(0,V.useState)(Co()),[T,u]=(0,V.useState)(Js()),[h,v]=(0,V.useState)(""),[M,W]=(0,V.useState)(""),[E,A]=(0,V.useState)(!1),[O,N]=(0,V.useState)(!1),[G,qt]=(0,V.useState)(""),[qa,Gr]=(0,V.useState)(""),[Yr,y]=(0,V.useState)("");(0,V.useEffect)(()=>{fetch("/api/session").then(Z=>Z.json()).then(Z=>{Z&&Z.editor&&A(!0)}).catch(()=>{});let z=()=>A(!1);return window.addEventListener("sesion-expirada",z),()=>window.removeEventListener("sesion-expirada",z)},[]);async function S(z){z.preventDefault();try{let Z=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usuario:G,clave:qa})});Z.ok?(A(!0),N(!1),qt(""),Gr(""),y("")):Z.status===429?y("Demasiados intentos. Prob\xE1 de nuevo en unos minutos."):y("Usuario o contrase\xF1a incorrectos.")}catch{y("No se pudo conectar con el servidor.")}}async function b(){A(!1);try{await fetch("/api/logout",{method:"POST"})}catch{}}function K(z,Z,zOff,zLand){if(z==="instagram"){try{zIgRun(n,Z,zOff)}catch(_ig){alert("No se pudieron generar las im\xe1genes.")}return}let Ht=null;if(z==="rival"&&typeof Z==="string"){Ht=Z}else if(z==="analisis"){try{Ht=zPdfAna(n,Z,zOff)}catch(_){Ht=null}}else if(z==="presentacion"){try{Ht=zPdfAna(n,Z,null,"pres")}catch(_){Ht=null}}if(!Ht)Ht=E5(z,n,i,r,Z);try{Ht=zFlatPdf(Ht)}catch(_zf){}W(Ht),(()=>{let go=()=>setTimeout(()=>{let zs=null;if(z==="presentacion"||(z==="rival"&&zLand)){zs=document.createElement("style");zs.setAttribute("data-pres-page","1");zs.textContent=z==="presentacion"?"@page{size:1280px 720px;margin:0}@page{@bottom-right{content:none}}":"@page rivalh{size:A4 landscape;margin:10mm 12mm 12mm 12mm}@page{size:A4 landscape;margin:10mm 12mm 12mm 12mm}.print-only{page:rivalh}";(z==="rival"?document.body:document.head).appendChild(zs);let rm=()=>{zs&&zs.parentNode&&zs.parentNode.removeChild(zs);window.removeEventListener("afterprint",rm)};window.addEventListener("afterprint",rm);setTimeout(rm,60000)}window.print()},300),f=document.fonts;if(f&&f.load){Promise.all([f.load("400 12px Inter"),f.load("600 12px Inter"),f.load("700 12px Inter"),f.load("600 12px Oswald"),f.load("700 12px Oswald")]).then(go,go)}else go()})()}(0,V.useEffect)(()=>{(async()=>{try{let[z,Z,Ht]=await Promise.allSettled([window.storage.get("partidos",!1),window.storage.get("jugadores",!1),window.storage.get("club",!1)]);z.status==="fulfilled"&&z.value&&e((function(a){return Array.isArray(a)?a.map(zMigP):a})(JSON.parse(z.value.value))),Z.status==="fulfilled"&&Z.value&&o(JSON.parse(Z.value.value).map(zMigJ)),Ht.status==="fulfilled"&&Ht.value&&d(JSON.parse(Ht.value.value))}catch{}finally{s(!0)}})()},[]);async function $(z){d(z);try{await window.storage.set("club",JSON.stringify(z),!1)}catch{v("No se pudo guardar la configuraci\xF3n del club.")}}async function ct(z){e(z);try{await window.storage.set("partidos",JSON.stringify(z),!1)}catch{v("No se pudo guardar el partido. Prob\xE1 de nuevo.")}}async function gt(z){o(z);try{await window.storage.set("jugadores",JSON.stringify(z),!1)}catch{v("No se pudo guardar el jugador. Prob\xE1 de nuevo.")}}function Tt(){if(!j.rival.trim()){v("Ingres\xE1 el rival del partido.");return}let z={...j,gf:Number(j.gf),gc:Number(j.gc)},Ht=(r.some(fa=>fa.id===z.id)?r.map(fa=>fa.id===z.id?z:fa):[...r,z]).sort((fa,ba)=>new Date(ba.fecha)-new Date(fa.fecha));ct(Ht),H(Co()),L(!1),v("")}function pa(z){ct(r.filter(Z=>Z.id!==z))}function L2(){if(!T.nombre.trim()){v("Ingres\xE1 el nombre del jugador.");return}let z=[...i,{...T}];gt(z),u(Js()),f(!1),v("")}function M2(z){gt(i.filter(Z=>Z.id!==z))}function zEJ(z){gt(i.map(Z=>Z.id===z.id?{...Z,...z}:Z))}function Bo(z,Z,Ht){let fa=i.map(ba=>ba.id===z?{...ba,[Z]:Ht}:ba);gt(fa)}let Ga=(0,V.useMemo)(()=>r.filter(z=>!ge(z)),[r]),jo=(0,V.useMemo)(()=>{let z=Ga.length,Z=0,Ht=0,fa=0,ba=0,gi=0;Ga.forEach(fe=>{ba+=Number(fe.gf),gi+=Number(fe.gc);let So=pe(fe);So==="V"?Z++:So==="E"?Ht++:fa++});let m2=ba-gi,Ud=z?Math.round(Z/z*100):0,zFi=Ga.filter(zEsFinal),zPf=0;zFi.forEach(f=>{let r=pe(f);zPf+=r==="V"?3:r==="E"?1:0});let zEfv=z>0?Math.round((Z*3+Ht)/(z*3)*100):0;return{pj:z,vic:Z,emp:Ht,der:fa,gf:ba,gc:gi,dif:m2,pct:Ud,ef:zEfv}},[Ga]),y2=(0,V.useMemo)(()=>[...Ga].sort((z,Z)=>new Date(z.fecha)-new Date(Z.fecha)).slice(-5).reverse().map(z=>pe(z)),[Ga]),bo=(0,V.useMemo)(()=>{let z=new Date().toISOString().slice(0,10);return[...r].filter(Z=>ge(Z)&&Z.fecha>=z).sort((Z,Ht)=>new Date(Z.fecha+"T"+(Z.hora||"00:00"))-new Date(Ht.fecha+"T"+(Ht.hora||"00:00")))[0]||null},[r]),Wo=(0,V.useMemo)(()=>{let zM={};Ga.forEach(zP=>(zP.goleadores||[]).forEach(zG=>{if(zG.jugadorId)zM[zG.jugadorId]=(zM[zG.jugadorId]||0)+(Number(zG.cantidad)||0)}));return i.filter(zJ=>zM[zJ.id]>0).map(zJ=>({...zJ,goles:zM[zJ.id]})).sort((zA,zB)=>zB.goles-zA.goles).slice(0,5)},[i,Ga]);return(0,l.jsxs)(l.Fragment,{children:[(0,l.jsxs)("div",{className:"no-print app-root",style:{fontFamily:"'Inter', sans-serif",background:k.chalk,color:k.ink,minHeight:"100vh",width:"100%",display:"flex"},children:[(0,l.jsx)("style",{children:`
+function Rd(){let[t,a]=(0,V.useState)("dashboard"),[r,e]=(0,V.useState)([]),[i,o]=(0,V.useState)([]),[n,d]=(0,V.useState)(A5()),[c,s]=(0,V.useState)(!1),[x,L]=(0,V.useState)(!1),[g,f]=(0,V.useState)(!1),[j,H]=(0,V.useState)(Co()),[T,u]=(0,V.useState)(Js()),[h,v]=(0,V.useState)(""),[M,W]=(0,V.useState)(""),[E,A]=(0,V.useState)(!1),[O,N]=(0,V.useState)(!1),[G,qt]=(0,V.useState)(""),[qa,Gr]=(0,V.useState)(""),[Yr,y]=(0,V.useState)("");(0,V.useEffect)(()=>{fetch("/api/session").then(Z=>Z.json()).then(Z=>{Z&&Z.editor&&A(!0)}).catch(()=>{});let z=()=>A(!1);return window.addEventListener("sesion-expirada",z),()=>window.removeEventListener("sesion-expirada",z)},[]);async function S(z){z.preventDefault();try{let Z=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usuario:G,clave:qa})});Z.ok?(A(!0),N(!1),qt(""),Gr(""),y("")):Z.status===429?y("Demasiados intentos. Prob\xE1 de nuevo en unos minutos."):y("Usuario o contrase\xF1a incorrectos.")}catch{y("No se pudo conectar con el servidor.")}}async function b(){A(!1);try{await fetch("/api/logout",{method:"POST"})}catch{}}function K(z,Z,zOff,zLand){if(z==="instagram"){try{zIgRun(n,Z,zOff)}catch(_ig){alert("No se pudieron generar las im\xe1genes.")}return}if(z==="rival-ig"){try{zIgRunRival(n,Z)}catch(_ig){alert("No se pudieron generar las im\xe1genes.")}return}let Ht=null;if(z==="rival"&&typeof Z==="string"){Ht=Z}else if(z==="analisis"){try{Ht=zPdfAna(n,Z,zOff)}catch(_){Ht=null}}else if(z==="presentacion"){try{Ht=zPdfAna(n,Z,null,"pres")}catch(_){Ht=null}}if(!Ht)Ht=E5(z,n,i,r,Z);try{Ht=zFlatPdf(Ht)}catch(_zf){}W(Ht),(()=>{let go=()=>setTimeout(()=>{let zs=null;if(z==="presentacion"||(z==="rival"&&zLand)){zs=document.createElement("style");zs.setAttribute("data-pres-page","1");zs.textContent=z==="presentacion"?"@page{size:1280px 720px;margin:0}@page{@bottom-right{content:none}}":"@page rivalh{size:A4 landscape;margin:10mm 12mm 12mm 12mm}@page{size:A4 landscape;margin:10mm 12mm 12mm 12mm}.print-only{page:rivalh}";(z==="rival"?document.body:document.head).appendChild(zs);let rm=()=>{zs&&zs.parentNode&&zs.parentNode.removeChild(zs);window.removeEventListener("afterprint",rm)};window.addEventListener("afterprint",rm);setTimeout(rm,60000)}window.print()},300),f=document.fonts;if(f&&f.load){Promise.all([f.load("400 12px Inter"),f.load("600 12px Inter"),f.load("700 12px Inter"),f.load("600 12px Oswald"),f.load("700 12px Oswald")]).then(go,go)}else go()})()}(0,V.useEffect)(()=>{(async()=>{try{let[z,Z,Ht]=await Promise.allSettled([window.storage.get("partidos",!1),window.storage.get("jugadores",!1),window.storage.get("club",!1)]);z.status==="fulfilled"&&z.value&&e((function(a){return Array.isArray(a)?a.map(zMigP):a})(JSON.parse(z.value.value))),Z.status==="fulfilled"&&Z.value&&o(JSON.parse(Z.value.value).map(zMigJ)),Ht.status==="fulfilled"&&Ht.value&&d(JSON.parse(Ht.value.value))}catch{}finally{s(!0)}})()},[]);async function $(z){d(z);try{await window.storage.set("club",JSON.stringify(z),!1)}catch{v("No se pudo guardar la configuraci\xF3n del club.")}}async function ct(z){e(z);try{await window.storage.set("partidos",JSON.stringify(z),!1)}catch{v("No se pudo guardar el partido. Prob\xE1 de nuevo.")}}async function gt(z){o(z);try{await window.storage.set("jugadores",JSON.stringify(z),!1)}catch{v("No se pudo guardar el jugador. Prob\xE1 de nuevo.")}}function Tt(){if(!j.rival.trim()){v("Ingres\xE1 el rival del partido.");return}let z={...j,gf:Number(j.gf),gc:Number(j.gc)},Ht=(r.some(fa=>fa.id===z.id)?r.map(fa=>fa.id===z.id?z:fa):[...r,z]).sort((fa,ba)=>new Date(ba.fecha)-new Date(fa.fecha));ct(Ht),H(Co()),L(!1),v("")}function pa(z){ct(r.filter(Z=>Z.id!==z))}function L2(){if(!T.nombre.trim()){v("Ingres\xE1 el nombre del jugador.");return}let z=[...i,{...T}];gt(z),u(Js()),f(!1),v("")}function M2(z){gt(i.filter(Z=>Z.id!==z))}function zEJ(z){gt(i.map(Z=>Z.id===z.id?{...Z,...z}:Z))}function Bo(z,Z,Ht){let fa=i.map(ba=>ba.id===z?{...ba,[Z]:Ht}:ba);gt(fa)}let Ga=(0,V.useMemo)(()=>r.filter(z=>!ge(z)),[r]),jo=(0,V.useMemo)(()=>{let z=Ga.length,Z=0,Ht=0,fa=0,ba=0,gi=0;Ga.forEach(fe=>{ba+=Number(fe.gf),gi+=Number(fe.gc);let So=pe(fe);So==="V"?Z++:So==="E"?Ht++:fa++});let m2=ba-gi,Ud=z?Math.round(Z/z*100):0,zFi=Ga.filter(zEsFinal),zPf=0;zFi.forEach(f=>{let r=pe(f);zPf+=r==="V"?3:r==="E"?1:0});let zEfv=z>0?Math.round((Z*3+Ht)/(z*3)*100):0;return{pj:z,vic:Z,emp:Ht,der:fa,gf:ba,gc:gi,dif:m2,pct:Ud,ef:zEfv}},[Ga]),y2=(0,V.useMemo)(()=>[...Ga].sort((z,Z)=>new Date(z.fecha)-new Date(Z.fecha)).slice(-5).reverse().map(z=>pe(z)),[Ga]),bo=(0,V.useMemo)(()=>{let z=new Date().toISOString().slice(0,10);return[...r].filter(Z=>ge(Z)&&Z.fecha>=z).sort((Z,Ht)=>new Date(Z.fecha+"T"+(Z.hora||"00:00"))-new Date(Ht.fecha+"T"+(Ht.hora||"00:00")))[0]||null},[r]),Wo=(0,V.useMemo)(()=>{let zM={};Ga.forEach(zP=>(zP.goleadores||[]).forEach(zG=>{if(zG.jugadorId)zM[zG.jugadorId]=(zM[zG.jugadorId]||0)+(Number(zG.cantidad)||0)}));return i.filter(zJ=>zM[zJ.id]>0).map(zJ=>({...zJ,goles:zM[zJ.id]})).sort((zA,zB)=>zB.goles-zA.goles).slice(0,5)},[i,Ga]);return(0,l.jsxs)(l.Fragment,{children:[(0,l.jsxs)("div",{className:"no-print app-root",style:{fontFamily:"'Inter', sans-serif",background:k.chalk,color:k.ink,minHeight:"100vh",width:"100%",display:"flex"},children:[(0,l.jsx)("style",{children:`
         ${m5}
         .display-font { font-family: 'Oswald', sans-serif; }
         .nav-btn { transition: background 0.15s ease, color 0.15s ease; }
