@@ -2574,9 +2574,10 @@ b=best(R,function(r){return r.gc},true);out.push("Mejor defensa: "+nm(b.w)+" ("+
 b=best(R,function(r){return r.gf-r.gc});out.push("Mejor diferencia de gol: "+nm(b.w)+" ("+(b.v>0?"+":"")+b.v+")");
 b=best(R,function(r){return r.g});out.push("Más victorias: "+nm(b.w)+" ("+b.v+")");
 b=best(R,function(r){return r.p},true);out.push("Menos derrotas: "+nm(b.w)+" ("+b.v+")");
-var gm=null,tm=null;M.forEach(function(m){var d=Math.abs(m.a-m.b),t=m.a+m.b;if(!gm||d>gm.d||(d===gm.d&&t>gm.t))gm={m:m,d:d,t:t};if(!tm||t>tm.t)tm={m:m,t:t}});
-if(gm&&gm.d>0)out.push("Mayor goleada: "+mt(gm.m));
-out.push("Partido con más goles: "+mt(tm.m)+" · "+tm.t+" goles");
+var gm=null,tm=null;M.forEach(function(m){var d=Math.abs(m.a-m.b),t=m.a+m.b;if(!gm||d>gm.d)gm={d:d,ms:[m]};else if(d===gm.d)gm.ms.push(m);if(!tm||t>tm.t)tm={t:t,ms:[m]};else if(t===tm.t)tm.ms.push(m)});
+var mts=function(a){return a.length<=4?a.map(mt).join(" · "):a.slice(0,4).map(mt).join(" · ")+" y "+(a.length-4)+" más"};
+if(gm&&gm.d>0)out.push(gm.ms.length>1?"Mayores goleadas ("+gm.d+" goles de diferencia): "+mts(gm.ms):"Mayor goleada: "+mt(gm.ms[0]));
+out.push(tm.ms.length>1?"Partidos con más goles ("+tm.t+" goles): "+mts(tm.ms):"Partido con más goles: "+mt(tm.ms[0])+" · "+tm.t+" goles");
 b=best(TT,function(t){return t.cs});out.push("Más vallas invictas: "+nm(b.w)+" ("+b.v+")");
 b=best(TT,function(t){return t.mcs});out.push("Mejor racha de vallas invictas: "+nm(b.w)+" ("+b.v+" seguidas)");
 b=best(TT,function(t){return t.mw});out.push("Mejor racha ganadora: "+nm(b.w)+" ("+b.v+" victorias seguidas)");
